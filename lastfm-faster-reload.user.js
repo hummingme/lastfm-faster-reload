@@ -2,7 +2,7 @@
 // @name Last.fm Faster Reload
 // @namespace https://github.com/hummingme
 // @description Performs a SPA reload of the current page when the last.fm logo is clicked.
-// @version 1.0.0
+// @version 1.1.0
 // @author hummingme
 // @license MIT
 // @match https://www.last.fm/*
@@ -40,10 +40,25 @@ function installClickHandler(node) {
 }
 
 function reloadPage() {
+    handleScrollPosition();
     const link = document.createElement('a');
     link.href = location.href;
     link.style.display = 'none';
     document.body.append(link);
     link.click();
     link.remove();
+}
+
+function handleScrollPosition() {
+    const scrollY = window.scrollY;
+    if (scrollY === 0) return;
+
+    function scrollendHandler() {
+        if (window.scrollY === 0) {
+            window.scrollTo(0, scrollY);
+        }
+        document.removeEventListener('scrollend', scrollendHandler);
+    }
+    document.addEventListener('scrollend', scrollendHandler);
+    setTimeout(() => document.removeEventListener('scrollend', scrollendHandler), 3000);
 }
